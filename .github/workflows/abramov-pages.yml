@@ -15,9 +15,20 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: unzip -q Abramov-Studio-dist.zip -d dist
-      - run: test -s dist/index.html
       - uses: actions/configure-pages@v5
+        id: pages
+      - name: Extract build for the configured Pages host
+        shell: bash
+        env:
+          PAGES_HOST: ${{ steps.pages.outputs.host }}
+        run: |
+          case "$PAGES_HOST" in
+            studioabramov.ru) archive=Abramov-Studio-custom-domain.zip ;;
+            lovedoraandjworld-hub.github.io) archive=Abramov-Studio-dist.zip ;;
+            *) echo "Unexpected Pages host: $PAGES_HOST" >&2; exit 1 ;;
+          esac
+          unzip -q "$archive" -d dist
+          test -s dist/index.html
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
